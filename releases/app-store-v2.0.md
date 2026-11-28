@@ -21,25 +21,27 @@ Screenshots: Reviewed run `20261104T153913Z-34f31b45` (source 4ca0bc8) uploaded 
 - [x] Spec drift sweep clean or fixed
 - [x] Release candidate uploaded to TestFlight
 - [x] Version/build PR opened
-- [ ] Version/build PR reviewed and merged
-- [ ] Exact candidate installed and tested
+- [x] Version/build PR reviewed and merged
+- [x] Exact candidate installed and tested
 
 Spec sweep: 2026-11-23, no drift affecting the binary; doc fixes and the App Privacy label step in #422
 Version: 2.0
-Build: 1
-Binary source commit: 223edff
-Fastlane recovery record: `tmp/releases/20261123T234649-12138/release.json` (status `committed`; local to this clone)
-Upload result/date: uploaded 2026-11-23, build-number bump committed as fcbde2a. Exported `.ipa` entitlements verified: application-identifier `EDMB3Z5KAY.com.jimmyho.checklists`, iCloud container `iCloud.com.jimmyho.checklists`, CloudKit, `aps-environment` production, icloud-container-environment Production.
-Version/build PR: #423
-Test result/date: —
+Build: 3 (reused ordinary TestFlight upload; replaces build 1)
+Binary source commit: 0d8bb54
+Fastlane recovery record: `tmp/releases/20261128T190540-56742/release.json` (status `committed` per #463; no longer on disk in this clone)
+Upload result/date: uploaded 2026-11-28 by `fastlane ios beta`, build-number bump merged as 26de5cf (#463). The only diff from 0d8bb54 to 26de5cf is that `CURRENT_PROJECT_VERSION` bump.
+Entitlements: build 3's exported `.ipa` was not retained, so its signed entitlements were not read. Accepted by the user on 2026-11-28 on substitute evidence: the entitlements file, `Info.plist`, Fastfile, and signing build settings are unchanged from build 1's source (223edff), whose exported `.ipa` was verified (application-identifier `EDMB3Z5KAY.com.jimmyho.checklists`, iCloud container `iCloud.com.jimmyho.checklists`, CloudKit, `aps-environment` production, icloud-container-environment Production); and iCloud sync worked across devices on the TestFlight install of build 3.
+Superseded candidate: build 1 (223edff, #423) — later app changes (#447–#450, #460, #462) made it stale.
+Version/build PR: #423 (build 1); #463 (build 3)
+Test result/date: 2026-11-28, user updated their App Store install to 2.0 (3) via TestFlight and smoke-tested it; existing data and iCloud sync to another signed-in device confirmed.
 
 ## Submission
 
-- [ ] App Privacy label in App Store Connect matches `core-docs/analytics-spec.md` §Published disclosures
-- [ ] Exact tested build attached in App Store Connect
+- [x] App Privacy label in App Store Connect matches `core-docs/analytics-spec.md` §Published disclosures
+- [x] Exact tested build attached in App Store Connect
 - [ ] Submitted manually
 - [ ] Approved and released
 
 Submitted: —
 Released: —
-Review/status note: —
+Review/status note: App Privacy label checked and build 2.0 (3) attached to version 2.0 by the user, 2026-11-28; not yet submitted.
