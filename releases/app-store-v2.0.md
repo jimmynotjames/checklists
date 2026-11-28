@@ -39,9 +39,9 @@ Test result/date: 2026-11-28, user updated their App Store install to 2.0 (3) vi
 
 - [x] App Privacy label in App Store Connect matches `core-docs/analytics-spec.md` §Published disclosures
 - [x] Exact tested build attached in App Store Connect
-- [ ] Submitted manually
+- [x] Submitted manually
 - [ ] Approved and released
 
-Submitted: —
+Submitted: 2026-11-28, build 2.0 (3)
 Released: —
-Review/status note: App Privacy label checked and build 2.0 (3) attached to version 2.0 by the user, 2026-11-28; not yet submitted.
+Review/status note: App Privacy label checked and build 2.0 (3) attached to version 2.0 by the user, 2026-11-28; submitted for review the same day, awaiting Apple's decision.
