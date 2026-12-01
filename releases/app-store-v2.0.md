@@ -31,10 +31,9 @@ Binary source commit: c261338
 Fastlane recovery record: `tmp/releases/20261201T015930-91107/release.json` (status `committed`)
 Upload result/date: uploaded 2026-11-30 by `fastlane ios beta`, build-number bump merged as c953ab1 (#468). The only diff from c261338 to c953ab1 is that `CURRENT_PROJECT_VERSION` bump.
 Entitlements: build 4's exported `.ipa` (`tmp/releases/20261201T015930-91107/checklists.ipa`) was read on 2026-12-01: CFBundleShortVersionString 2.0, CFBundleVersion 4, application-identifier `EDMB3Z5KAY.com.jimmyho.checklists`, iCloud container `iCloud.com.jimmyho.checklists`, CloudKit, `aps-environment` production, icloud-container-environment Production, get-task-allow false.
-Build 3 (0d8bb54, #463): uploaded 2026-11-28 and submitted, then replaced by build 4 before review. Its exported `.ipa` was not retained, so its signed entitlements were not read. Accepted by the user on 2026-11-28 on substitute evidence: the entitlements file, `Info.plist`, Fastfile, and signing build settings are unchanged from build 1's source (223edff), whose exported `.ipa` was verified (application-identifier `EDMB3Z5KAY.com.jimmyho.checklists`, iCloud container `iCloud.com.jimmyho.checklists`, CloudKit, `aps-environment` production, icloud-container-environment Production); and iCloud sync worked across devices on the TestFlight install of build 3.
-Superseded candidate: build 1 (223edff, #423), made stale by later app changes. Build 2 (#453, source 151e919) was an ordinary TestFlight upload, never recorded as a candidate.
+Superseded candidates: build 3 (0d8bb54, #463), submitted 2026-11-28 and replaced by build 4 before approval; its entitlements were accepted on build 1's verified `.ipa`, as its own was not retained. Build 1 (223edff, #423), made stale by later app changes. Build 2 (#453, source 151e919) was an ordinary TestFlight upload, never recorded as a candidate.
 Version/build PR: #423 (build 1); #463 (build 3); #468 (build 4)
-Test result/date: build 4 smoke-tested by the user via TestFlight, existing data intact and iCloud sync working, confirmed 2026-12-01. Build 3: 2026-11-28, user updated their App Store install to 2.0 (3) via TestFlight and smoke-tested it; existing data and iCloud sync to another signed-in device confirmed.
+Test result/date: build 4 smoke-tested by the user via TestFlight, existing data intact and iCloud sync working; test date not recorded, confirmed for this record 2026-12-01. Build 3: 2026-11-28, user updated their App Store install to 2.0 (3) via TestFlight and smoke-tested it; existing data and iCloud sync to another signed-in device confirmed.
 
 ## Submission
 
@@ -45,4 +44,4 @@ Test result/date: build 4 smoke-tested by the user via TestFlight, existing data
 
 Submitted: 2026-11-30, build 2.0 (4). Build 2.0 (3) was first submitted 2026-11-28; the user swapped in build 4 and resubmitted it.
 Released: 2026-12-01, build 2.0 (4)
-Review/status note: App Privacy label checked and build 2.0 (3) attached to version 2.0 by the user, 2026-11-28, and submitted for review. The user replaced it with build 2.0 (4) and resubmitted on 2026-11-30. Apple approved it 2026-12-01, and it went live the same day.
+Review/status note: App Privacy label checked by the user 2026-11-28. Apple approved build 2.0 (4) on 2026-12-01, and it went live the same day.
