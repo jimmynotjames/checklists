@@ -7,10 +7,11 @@
 
 import UIKit
 
-/// Apple's minimum touch target, for both fields, so a tap just above or below the text still lands
-/// on the field.
+/// Apple's minimum touch target, so a tap just above or below the name still lands on the field.
 private var minNameFieldHeight: CGFloat = 44.0
-private var minNotesTextViewHeight: CGFloat = 44.0
+/// Below Apple's 44pt on purpose; see accessibility-spec.md §Status by axis. 36 still catches a tap
+/// just below a short note.
+private var minNotesTextViewHeight: CGFloat = 36.0
 
 protocol ItemContentViewDelegate: AnyObject {
   func itemContentViewCheckboxButtonTapped(_ itemContentView: ItemContentView)
@@ -98,7 +99,7 @@ class ItemContentView: UIView {
   private lazy var notesTextView: CLTextView = {
     let textView = CLTextView()
     textView.placeholderText = CommonStrings.notesPlaceholder
-    textView.font = .preferredFont(forTextStyle: .subheadline)
+    textView.font = .preferredFont(forTextStyle: .body)
     textView.adjustsFontForContentSizeCategory = true
     // The row's bottom margin, inside the field rather than below it; see `containerBottomConstraint`.
     textView.textContainerInset = UIEdgeInsets(top: 0.0, left: 0.0, bottom: 4.0, right: 0.0)
