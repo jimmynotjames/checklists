@@ -9,8 +9,8 @@ import UIKit
 
 /// Apple's minimum touch target, so a tap just above or below the name still lands on the field.
 private var minNameFieldHeight: CGFloat = 44.0
-/// Below Apple's 44pt on purpose: at 44 a one-line note left a visibly larger gap before the next
-/// row. 36 still catches a tap just below a short note.
+/// Below Apple's 44pt on purpose; see accessibility-spec.md §Status by axis. 36 still catches a tap
+/// just below a short note.
 private var minNotesTextViewHeight: CGFloat = 36.0
 
 protocol ItemContentViewDelegate: AnyObject {
