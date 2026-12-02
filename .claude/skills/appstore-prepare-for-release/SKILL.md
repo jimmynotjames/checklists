@@ -25,16 +25,20 @@ Before anything else, run `git fetch origin`. On `main`, fast-forward when behin
 4. After Apple processes the upload, have the user update their existing App Store install to the exact recorded version/build through TestFlight, keeping its local data. Ask them to smoke-test core checklist behavior and confirm existing data and iCloud-backed changes still appear on another signed-in device when available. Record the device/sync result, and the `Release commit` once the version/build PR has merged (see that skill's "After the version/build PR merges"). A failure means fix the issue and cut a new build; never relabel an older or different binary as tested.
 5. The user manually attaches that exact TestFlight build to the editable App Store version, completes App Store Connect questionnaires, checks the App Privacy label against `core-docs/analytics-spec.md` §Published disclosures (the label is edited by hand and does not follow the manifest), and submits it for review. Record the submission date and status only after their confirmation.
 6. On approval, rejection, or release, resume from the record. Preserve rejection text or a concise link/reference, decide the fix with the user, and route any new binary through `appstore-push-release-build`. Availability, release timing, phased release, and final submission remain manual.
-7. When released and the user has completed their desired smoke check, tag the release, record the release date and tag, and mark the record `complete`. Mark cancelled attempts `abandoned` with a reason; they get no tag.
+7. When released and the user has completed their desired smoke check, tag the release, record the release date and tag, and mark the record `complete`. Mark cancelled attempts `abandoned` with a reason.
 
 ## Tag the release
 
-Tag only after the user confirms the build is live on the App Store.
+Tag only after the user confirms the build is live on the App Store. Rejected or abandoned candidates get no tag.
 
-- **Name:** `vX.Y.Z` from the marketing version, padding missing components with `.0` (`2.0` → `v2.0.0`, `2.1` → `v2.1.0`). The build number stays out of the name.
-- **Target:** the record's `Release commit` (the version/build PR's merge commit; see `appstore-push-release-build`), not the release-record commit. If it is missing, resolve it as that skill describes before tagging.
-- **Create:** an annotated tag, `git tag -a vX.Y.Z <release commit> -m "App Store release X.Y (N), released YYYY-MM-DD."`, then `git push origin vX.Y.Z`. Push the tag alone, not through a PR.
-- **Existing tag:** check both `git rev-parse -q --verify 'vX.Y.Z^{commit}'` (local) and `git ls-remote --tags origin 'vX.Y.Z^{}'` (origin). If the tag exists and points at the release commit, push it if `origin` lacks it, and change nothing else. If it points anywhere else, stop and ask; never delete, move, or force-push a tag.
+- **Name:** `vX.Y.Z` from the marketing version, padding missing components with `.0` (`1.1` → `v1.1.0`, `2.0` → `v2.0.0`). The build number stays out of the name.
+- **Target:** the record's `Release commit` (see `appstore-push-release-build` "After the version/build PR merges"), not a release-record commit. If it is missing, resolve it as that section describes first. Before tagging, confirm it belongs to the build that went live: `git show <release commit>:checklists/checklists.xcodeproj/project.pbxproj | grep -m1 CURRENT_PROJECT_VERSION` must equal the record's `Build`. If it doesn't (a re-cut left a stale field), resolve it again for the live build's PR.
+- **Existing tag:** check both places before creating anything:
+  - local: `git rev-parse -q --verify 'vX.Y.Z^{commit}'`
+  - origin: `git ls-remote --tags origin 'refs/tags/vX.Y.Z' 'refs/tags/vX.Y.Z^{}'`. For an annotated tag the `^{}` line is the commit; a lightweight tag (such as `v1.0.0`) prints only the plain line, which is the commit, so never query `^{}` alone.
+
+  If the tag exists and points at the release commit, push it if `origin` lacks it and change nothing else. If it points anywhere else, stop and ask; never delete, move, or force-push a tag.
+- **Create:** an annotated tag, `git tag -a vX.Y.Z <release commit> -m "App Store release <version> (<N>), released YYYY-MM-DD."`, then `git push origin vX.Y.Z`. `<version>` is `MARKETING_VERSION` as-is (`2.0`, `2.0.1`) and `<N>` the build. Push the tag on its own, not through a PR.
 
 Record `Git tag: vX.Y.Z` and tick the tag checkbox in the same record update that marks it `complete`.
 
