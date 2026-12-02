@@ -25,7 +25,18 @@ Before anything else, run `git fetch origin`. On `main`, fast-forward when behin
 4. After Apple processes the upload, have the user update their existing App Store install to the exact recorded version/build through TestFlight, keeping its local data. Ask them to smoke-test core checklist behavior and confirm existing data and iCloud-backed changes still appear on another signed-in device when available. Record the device/sync result. A failure means fix the issue and cut a new build; never relabel an older or different binary as tested.
 5. The user manually attaches that exact TestFlight build to the editable App Store version, completes App Store Connect questionnaires, checks the App Privacy label against `core-docs/analytics-spec.md` §Published disclosures (the label is edited by hand and does not follow the manifest), and submits it for review. Record the submission date and status only after their confirmation.
 6. On approval, rejection, or release, resume from the record. Preserve rejection text or a concise link/reference, decide the fix with the user, and route any new binary through `appstore-push-release-build`. Availability, release timing, phased release, and final submission remain manual.
-7. When released and the user has completed their desired smoke check, record the release date and mark the record `complete`. Mark cancelled attempts `abandoned` with a reason.
+7. When released and the user has completed their desired smoke check, tag the release, record the release date and tag, and mark the record `complete`. Mark cancelled attempts `abandoned` with a reason; they get no tag.
+
+## Tag the release
+
+Tag only after the user confirms the build is live on the App Store, and only the build that shipped — never a rejected, superseded, or abandoned candidate.
+
+- **Name:** `vX.Y.Z` from the marketing version, padding missing components with `.0` (`2.0` → `v2.0.0`, `2.1` → `v2.1.0`). The build number stays out of the name.
+- **Target:** the record's `Release commit` (the version/build PR's merge commit; see `appstore-push-release-build`), not the release-record commit. If it is missing, resolve it as that skill describes before tagging.
+- **Create:** an annotated tag, `git tag -a vX.Y.Z <release commit> -m "App Store release X.Y (N), released YYYY-MM-DD."`, then `git push origin vX.Y.Z`. Push the tag alone, not through a PR.
+- **Existing tag:** if `vX.Y.Z` already exists locally or on `origin` and points at the release commit (`git rev-parse vX.Y.Z^{commit}`), push it if `origin` lacks it, and change nothing else. If it points anywhere else, stop and ask; never delete, move, or force-push a tag.
+
+Record `Git tag: vX.Y.Z` and tick the tag checkbox in the same record update that marks it `complete`.
 
 For screenshots, route per AGENTS.md; record the reviewed run and, after an authorized upload,
 its target version and result.

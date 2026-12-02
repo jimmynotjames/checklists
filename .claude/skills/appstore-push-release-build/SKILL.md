@@ -44,4 +44,8 @@ Reuse requires provenance, not an assumption that the latest TestFlight build or
 
 If provenance is missing or a later change could affect the binary, cut a new candidate. Record the reused version/build and evidence in the release record.
 
+## After the version/build PR merges
+
+The PR's squash-merge commit on `main` is the release commit: its tree is exactly what the lane archived, because the lane built from the binary source commit with the build-number bump already applied. Resolve it with `gh pr view <PR> --json mergeCommit`, confirm `git diff --stat <binary source commit> <release commit>` shows only `checklists/checklists.xcodeproj/project.pbxproj`, and record it as `Release commit:` in the release record with its next update (the tested-build step). If the diff shows anything else, another change landed in the squash; stop and report it, since that commit no longer matches the binary. `appstore-prepare-for-release` tags this commit once the build is live.
+
 After the PR is eventually merged and Apple processes the upload, tell the user to install that exact version/build through TestFlight. Submission, availability, and phased release remain manual App Store Connect actions.
