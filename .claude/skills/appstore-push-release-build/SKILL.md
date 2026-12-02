@@ -29,7 +29,7 @@ Preserve an existing confirmation that release copy is final; ask only if that s
 
    Any mismatch is disqualifying — it silently breaks CloudKit sync for every user on that build (`core-docs/persistence-design.md`). Do not commit the bump, write the record, or open the PR; report which entitlement was wrong, fix the portal capability, and cut a fresh candidate.
 4. Resolve upload bookkeeping (recovery guidance: see "Before building" above) before editing the tracked release record, so the recovery check can verify that only the expected project-file bump changed.
-5. If the record is neither `uploaded` nor `committed`, do not commit the build bump or retry automatically. Preserve the branch and recovery state and report the stage reached. The existing marketing-version commit remains the restart point. If upload succeeded but the lane's commit failed, verify the recovery status is `uploaded` and the only tracked diff is the expected build-number change, then commit that project file manually. Do not repeat the upload.
+5. If the record is neither `uploaded` nor `committed`, do not commit the build bump or retry automatically. Preserve the branch and recovery state and report the stage reached. The existing marketing-version commit remains the restart point. If upload succeeded but the lane's commit failed, verify the recovery status is `uploaded` and the only tracked diff is the expected build-number change, then commit that project file manually with the lane's message, `Updated TestFlight build number to <N>.` Do not repeat the upload.
 6. After confirmed upload and commit, copy the version, build, source commit, upload status, and recovery path into the in-flight release record, then invoke `create-pr`. It performs review, `make gate` local build, push, and opens the PR (AGENTS.md §"Commit and PR style").
 
 ## Reusing an existing candidate
@@ -46,14 +46,16 @@ If provenance is missing or a later change could affect the binary, cut a new ca
 
 ## After the version/build PR merges
 
-Run this once `merge-pr` has landed the PR (normally from `appstore-prepare-for-release` workflow step 4). It resolves the **release commit**: the commit on `main` whose app tree matches the shipped binary, which the release tag later goes on.
+Run this once `merge-pr` has landed the PR (normally from `appstore-prepare-for-release` workflow step 4). It resolves the **release commit**, which the release tag later goes on: normally the PR's squash-merge commit on `main`, whose app tree matches the shipped binary. In the step 4 fallback it is the PR's head commit instead, which is not on `main`. If a later build replaces this one (failed test, rejection), resolve it again for the new PR and overwrite the field.
 
 The lane bumps the build number, archives that tree, then commits only the bump as `Updated TestFlight build number to <N>.`, so that **build-number commit** is exactly what was uploaded. Files under `releases/` are left out of the check, because record edits don't affect the binary.
 
-1. Resolve the PR's squash-merge commit: `gh pr view <PR> --json mergeCommit --jq .mergeCommit.oid`.
-2. Find the build-number commit in `gh pr view <PR> --json commits --jq '.commits[] | .oid + " " + .messageHeadline'`. It may exist only on the deleted release branch: if `git cat-file -e <build-number commit>` fails, run `git fetch origin pull/<PR>/head`.
-3. Run `git diff --stat <build-number commit> <merge commit> -- . ':!releases'`. It must print nothing. If so, the merge commit is the release commit.
-4. If it prints anything, the squash holds changes that aren't in the binary: `main` moved while the PR was open, or `create-pr` committed fixes after the lane's commit. Run the same check against the PR's head commit (`gh pr view <PR> --json headRefOid --jq .headRefOid`, fetched in step 2). If that prints nothing, use the head commit as the release commit and note why in the record. If neither is empty, stop and report: no commit matches the binary exactly, and the user decides what to tag.
+1. Confirm the PR merged and resolve its squash-merge commit: `gh pr view <PR> --json state,mergeCommit --jq '.state + " " + .mergeCommit.oid'`. Anything but `MERGED` means stop: there is no release commit yet.
+2. Find the build-number commit in `gh pr view <PR> --json commits --jq '.commits[] | .oid + " " + .messageHeadline'`. It and the PR head may exist only on the deleted release branch, so run `git fetch origin pull/<PR>/head` before the checks.
+3. Run `git diff --quiet <build-number commit> <merge commit> -- . ':!releases'`. Exit 0 means the trees match, and the merge commit is the release commit. (Swap `--quiet` for `--stat` to see what differs; `--stat` exits 0 either way, so don't judge by its exit code.)
+4. Exit 1 means the squash holds changes that aren't in the binary. Run the same check against the PR's head commit (`gh pr view <PR> --json headRefOid --jq .headRefOid`):
+   - Exit 0: `main` moved while the PR was open. Use the head commit as the release commit and note why in the record; the tag will then sit off `main`.
+   - Exit 1: the branch changed app files after the upload (for example `create-pr` fixes), so the uploaded binary doesn't match the reviewed code. Stop and report what differs. Don't record a release commit; the candidate needs re-cutting, since a different binary is never relabelled as tested.
 5. Record it as `Release commit:` in the release record.
 
 When reusing an existing candidate, run the same steps against the PR that landed that candidate's build-number commit.
