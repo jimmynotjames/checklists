@@ -30,6 +30,7 @@ Binary source commit: —
 Fastlane recovery record: —
 Upload result/date: —
 Version/build PR: —
+Release commit: —
 Test result/date: —
 
 ## Submission
@@ -38,7 +39,9 @@ Test result/date: —
 - [ ] Exact tested build attached in App Store Connect
 - [ ] Submitted manually
 - [ ] Approved and released
+- [ ] Release commit tagged and tag pushed
 
 Submitted: —
 Released: —
+Git tag: —
 Review/status note: —

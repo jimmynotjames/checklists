@@ -34,7 +34,7 @@ Preserve an existing confirmation that release copy is final; ask only if that s
 
 ## Reusing an existing candidate
 
-Reuse requires provenance, not an assumption that the latest TestFlight build or release commit is valid. The durable release record and merged PR/commit must identify the candidate's version, build, upload result, and source commit. A local recovery JSON is useful evidence but need not survive on another clone. Verify that:
+Reuse requires provenance, not an assumption that the latest TestFlight build or candidate commit is valid. The durable release record and merged PR/commit must identify the candidate's version, build, upload result, and source commit. A local recovery JSON is useful evidence but need not survive on another clone. Verify that:
 
 - its marketing version is the user-chosen release version;
 - its entitlements were verified per step 3 when it was cut, or are verified now against the retained `.ipa` — a candidate predating that check has not been cleared;
@@ -43,5 +43,15 @@ Reuse requires provenance, not an assumption that the latest TestFlight build or
 - every later diff changes no app code, resource, dependency, entitlement, or build setting that would alter the shipped binary — except the recorded build-number substitution and release-record edits, which do not invalidate reuse.
 
 If provenance is missing or a later change could affect the binary, cut a new candidate. Record the reused version/build and evidence in the release record.
+
+## After the version/build PR merges
+
+The release commit is the commit on `main` whose app tree matches the shipped binary: the lane archived the binary source commit with the build-number bump applied, and the PR also carries release-record edits, which don't affect the binary.
+
+1. Resolve the PR's squash-merge commit with `gh pr view <PR> --json mergeCommit`.
+2. The binary source commit may live only on the deleted release branch. If `git cat-file -e <binary source commit>` fails, run `git fetch origin pull/<PR>/head`.
+3. Check `git diff --stat <binary source commit> <merge commit> -- . ':!releases'`. It must show only `checklists/checklists.xcodeproj/project.pbxproj`. If so, the merge commit is the release commit.
+4. If it shows more, `main` moved while the PR was open, so the squash holds changes that aren't in the binary. Run the same check against the PR's head commit (`gh pr view <PR> --json headRefOid`, fetched in step 2). If that passes, use the head commit as the release commit and note why in the record. If neither passes, stop and report.
+5. Record it as `Release commit:` in the release record.
 
 After the PR is eventually merged and Apple processes the upload, tell the user to install that exact version/build through TestFlight. Submission, availability, and phased release remain manual App Store Connect actions.
