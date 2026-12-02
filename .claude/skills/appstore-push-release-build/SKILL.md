@@ -46,12 +46,16 @@ If provenance is missing or a later change could affect the binary, cut a new ca
 
 ## After the version/build PR merges
 
-The release commit is the commit on `main` whose app tree matches the shipped binary: the lane archived the binary source commit with the build-number bump applied, and the PR also carries release-record edits, which don't affect the binary.
+Run this once `merge-pr` has landed the PR (normally from `appstore-prepare-for-release` workflow step 4). It resolves the **release commit**: the commit on `main` whose app tree matches the shipped binary, which the release tag later goes on.
 
-1. Resolve the PR's squash-merge commit with `gh pr view <PR> --json mergeCommit`.
-2. The binary source commit may live only on the deleted release branch. If `git cat-file -e <binary source commit>` fails, run `git fetch origin pull/<PR>/head`.
-3. Check `git diff --stat <binary source commit> <merge commit> -- . ':!releases'`. It must show only `checklists/checklists.xcodeproj/project.pbxproj`. If so, the merge commit is the release commit.
-4. If it shows more, `main` moved while the PR was open, so the squash holds changes that aren't in the binary. Run the same check against the PR's head commit (`gh pr view <PR> --json headRefOid`, fetched in step 2). If that passes, use the head commit as the release commit and note why in the record. If neither passes, stop and report.
+The lane bumps the build number, archives that tree, then commits only the bump as `Updated TestFlight build number to <N>.`, so that **build-number commit** is exactly what was uploaded. Files under `releases/` are left out of the check, because record edits don't affect the binary.
+
+1. Resolve the PR's squash-merge commit: `gh pr view <PR> --json mergeCommit --jq .mergeCommit.oid`.
+2. Find the build-number commit in `gh pr view <PR> --json commits --jq '.commits[] | .oid + " " + .messageHeadline'`. It may exist only on the deleted release branch: if `git cat-file -e <build-number commit>` fails, run `git fetch origin pull/<PR>/head`.
+3. Run `git diff --stat <build-number commit> <merge commit> -- . ':!releases'`. It must print nothing. If so, the merge commit is the release commit.
+4. If it prints anything, the squash holds changes that aren't in the binary: `main` moved while the PR was open, or `create-pr` committed fixes after the lane's commit. Run the same check against the PR's head commit (`gh pr view <PR> --json headRefOid --jq .headRefOid`, fetched in step 2). If that prints nothing, use the head commit as the release commit and note why in the record. If neither is empty, stop and report: no commit matches the binary exactly, and the user decides what to tag.
 5. Record it as `Release commit:` in the release record.
+
+When reusing an existing candidate, run the same steps against the PR that landed that candidate's build-number commit.
 
 After the PR is eventually merged and Apple processes the upload, tell the user to install that exact version/build through TestFlight. Submission, availability, and phased release remain manual App Store Connect actions.
