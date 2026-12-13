@@ -24,8 +24,7 @@ class ReleaseBuild
   end
 
   # project.xcproj is JSON-like but allows trailing commas, so it is matched as text rather than
-  # parsed. Each target has one build-settings object for all configurations; a value that differs
-  # per configuration would appear as KEY[config=Name], which the release lanes don't handle.
+  # parsed. Each target has one build-settings object for all configurations.
   SETTINGS_BLOCK = /^( *)"build-settings": \{\n.*?\n\1\},?$/m
 
   def app_settings(text)
@@ -76,8 +75,8 @@ class ReleaseBuild
     </plist>
   PLIST
 
-  # Plain xcodebuild instead of fastlane's build_app: gym parses the project with the xcodeproj
-  # gem, which rejects the array-valued shellScript Xcode writes (#418).
+  # Plain xcodebuild instead of fastlane's build_app: gym opens the project with the xcodeproj
+  # gem, which can't read the Xcode 27.2 project.xcproj format (#418).
   def archive_and_export(output)
     archive_path = File.join(output, "checklists.xcarchive")
     logs = File.join(output, "logs")

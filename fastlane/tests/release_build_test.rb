@@ -80,9 +80,9 @@ class ReleaseBuildTest < Minitest::Test
   end
 
   def test_rejects_per_configuration_versions_and_a_missing_app_target
-    File.write(@path, @original.sub('"MARKETING_VERSION":', '"MARKETING_VERSION[config=Release]": "9.9",\n        "MARKETING_VERSION":'))
+    File.write(@path, @original.sub('"MARKETING_VERSION":', %("MARKETING_VERSION[config=Release]": "9.9",\n        "MARKETING_VERSION":)))
     assert_raises(RuntimeError) { @release.version }
-    File.write(@path, @original.sub('"CURRENT_PROJECT_VERSION":', '"CURRENT_PROJECT_VERSION[config=Release]": "9",\n        "CURRENT_PROJECT_VERSION":'))
+    File.write(@path, @original.sub('"CURRENT_PROJECT_VERSION":', %("CURRENT_PROJECT_VERSION[config=Release]": "9",\n        "CURRENT_PROJECT_VERSION":)))
     assert_raises(RuntimeError) { @release.set_build_number(41) }
     File.write(@path, @original.gsub(%("#{ReleaseBuild::IDENTIFIER}",), '"com.example.other",'))
     assert_raises(RuntimeError) { @release.version }

@@ -50,7 +50,7 @@ ERRORS=""
 # MixpanelTokenSource.isConfigured matches this: it validates only the token the active build
 # configuration will actually use.
 #
-# Prefer the build-phase env value if present: without baseConfigurationReference the
+# Prefer the build-phase env value if present: without specialized-configurations the
 # xcconfig still has a real token while Info.plist would get an empty one, hiding failure.
 MIXPANEL_PROD="${MIXPANEL_PROD_TOKEN:-$(xcconfig_value MIXPANEL_PROD_TOKEN)}"
 

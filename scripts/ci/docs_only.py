@@ -16,7 +16,7 @@ import sys
 
 DOCS_DIRS = (".agents/", ".claude/", ".codex/", "core-docs/", "releases/")
 DOCS_ROOT_FILES = ("LICENSE", "NOTICE")
-# Docs inside a target folder, kept out of the target by the project's membershipExceptions.
+# Docs inside a target folder, kept out of the target by the project's membership-exceptions.
 DOCS_IN_TARGET_FOLDERS = ("checklists/checklistsUITests/FLAKY_TESTS.md",)
 # Markdown here is input to code, not documentation (i18n/brief.md fills the prompt templates).
 CODE_MARKDOWN_DIRS = ("scripts/", "fastlane/", "i18n/")
