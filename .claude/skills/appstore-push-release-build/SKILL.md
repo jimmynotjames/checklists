@@ -19,7 +19,7 @@ Preserve an existing confirmation that release copy is final; ask only if that s
 
 ## Version, upload, and PR
 
-1. Update every target configuration's `MARKETING_VERSION` in `checklists/checklists.xcodeproj/project.pbxproj` to the chosen value. Verify the occurrences, stage only that project file, and commit it using the repository subject/body conventions. If the chosen version is already set, skip the no-op commit. The `beta` lane requires tracked changes to be committed before it starts.
+1. Update the app target's `MARKETING_VERSION` in `checklists/checklists.xcodeproj/project.xcproj` to the chosen value: one `"MARKETING_VERSION": "X.Y",` line in the `checklists` target's `build-settings`, shared by Debug and Release. Verify it is the only occurrence, stage only that project file, and commit it using the repository subject/body conventions. If the chosen version is already set, skip the no-op commit. The `beta` lane requires tracked changes to be committed before it starts.
 2. Run `fastlane ios beta`, capturing the complete log under `tmp/`. The lane allocates `CURRENT_PROJECT_VERSION` for the chosen marketing version, creates a recovery JSON under `tmp/releases/`, archives, and uploads to TestFlight. It commits the build-number bump only after confirmed upload success.
 3. Verify the candidate's entitlements before it becomes a release candidate. Unzip the exported `tmp/releases/<timestamp>-<pid>/checklists.ipa` into a fresh folder under `tmp/` and read `Payload/checklists.app` with `codesign -d --entitlements :- <path>`. Never read the `.xcarchive` copy: it is development-signed and always shows `aps-environment` = `development`. Require:
    - `application-identifier` = `EDMB3Z5KAY.com.jimmyho.checklists`

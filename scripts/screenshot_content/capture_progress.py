@@ -100,7 +100,7 @@ def capture_source_files() -> list[Path]:
     """
     fixed = [
         CONFIG_PATH,
-        REPO_ROOT / "checklists" / "checklists.xcodeproj" / "project.pbxproj",
+        REPO_ROOT / "checklists" / "checklists.xcodeproj" / "project.xcproj",
         REPO_ROOT / "fastlane" / "Snapfile",
         REPO_ROOT / "fastlane" / "lib" / "screenshot_capture.rb",
         REPO_ROOT / "scripts" / "_sim_sandbox.sh",

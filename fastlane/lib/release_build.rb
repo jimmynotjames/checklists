@@ -6,7 +6,7 @@ require "time"
 # Local release bookkeeping. Never parses credentials or retries an upload.
 class ReleaseBuild
   PROJECT = "checklists/checklists.xcodeproj".freeze
-  PBXPROJ = "#{PROJECT}/project.pbxproj".freeze
+  PROJECT_FILE = "#{PROJECT}/project.xcproj".freeze
   IDENTIFIER = "com.jimmyho.checklists".freeze
 
   def initialize(root)
@@ -20,34 +20,38 @@ class ReleaseBuild
   end
 
   def project_text
-    File.read(File.join(@root, PBXPROJ))
+    File.read(File.join(@root, PROJECT_FILE))
   end
 
+  # project.xcproj is JSON-like but allows trailing commas, so it is matched as text rather than
+  # parsed. Each target has one build-settings object for all configurations; a value that differs
+  # per configuration would appear as KEY[config=Name], which the release lanes don't handle.
+  SETTINGS_BLOCK = /^( *)"build-settings": \{\n.*?\n\1\},?$/m
+
   def app_settings(text)
-    blocks = text.scan(/buildSettings = \{.*?\n\s*\};/m).select do |block|
-      block.match?(/PRODUCT_BUNDLE_IDENTIFIER = #{Regexp.escape(IDENTIFIER)};/)
+    blocks = text.enum_for(:scan, SETTINGS_BLOCK).map { Regexp.last_match(0) }.select do |block|
+      block.include?(%("PRODUCT_BUNDLE_IDENTIFIER": "#{IDENTIFIER}",))
     end
-    raise "Expected exactly two app build configurations" unless blocks.length == 2
-    blocks
+    raise "Expected exactly one app build-settings block" unless blocks.length == 1
+    blocks.first
   end
 
   def version
-    versions = app_settings(project_text).map do |block|
-      block[/MARKETING_VERSION = (\d+(?:\.\d+){0,2});/, 1]
-    end
-    raise "App configurations need one matching numeric marketing version" if versions.include?(nil) || versions.uniq.length != 1
+    block = app_settings(project_text)
+    raise "Per-configuration MARKETING_VERSION is not supported" if block.include?('"MARKETING_VERSION[')
+    versions = block.scan(/"MARKETING_VERSION": "(\d+(?:\.\d+){0,2})",/).flatten
+    raise "App build settings need one numeric marketing version" unless versions.length == 1
     versions.first
   end
 
   def set_build_number(number)
     raise "Build number must be a positive integer" unless number.is_a?(Integer) && number.positive?
     original = project_text
-    updated = original.dup
-    app_settings(original).each do |block|
-      raise "Expected one numeric app build number" unless block.scan(/CURRENT_PROJECT_VERSION = \d+;/).length == 1
-      updated.sub!(block, block.sub(/CURRENT_PROJECT_VERSION = \d+;/, "CURRENT_PROJECT_VERSION = #{number};"))
-    end
-    File.write(File.join(@root, PBXPROJ), updated)
+    block = app_settings(original)
+    raise "Per-configuration CURRENT_PROJECT_VERSION is not supported" if block.include?('"CURRENT_PROJECT_VERSION[')
+    raise "Expected one numeric app build number" unless block.scan(/"CURRENT_PROJECT_VERSION": "\d+",/).length == 1
+    bumped = block.sub(/"CURRENT_PROJECT_VERSION": "\d+",/) { %("CURRENT_PROJECT_VERSION": "#{number}",) }
+    File.write(File.join(@root, PROJECT_FILE), original.sub(block) { bumped })
   end
 
   def verify_secrets!
@@ -147,7 +151,7 @@ class ReleaseBuild
     # --only prevents unrelated staged changes from entering this commit.
     # A version's ASC next number can already equal the local project value.
     # Keep a provenance commit in that case rather than failing after upload.
-    git("commit", "--only", "--allow-empty", "-F", message_path, "--", PBXPROJ)
+    git("commit", "--only", "--allow-empty", "-F", message_path, "--", PROJECT_FILE)
     persist.call("committed")
     record_path
   rescue StandardError
@@ -157,7 +161,7 @@ class ReleaseBuild
 
   def verify_source!(sha, expected_project)
     raise "HEAD changed during release" unless git("rev-parse", "HEAD") == sha
-    changed = (git("diff", "--name-only", "HEAD").split("\n") - [PBXPROJ])
+    changed = (git("diff", "--name-only", "HEAD").split("\n") - [PROJECT_FILE])
     raise "Tracked source changed during release" unless changed.empty?
     raise "Project changed during release" unless project_text == expected_project
     raise "Untracked source appeared during release" unless untracked_source.empty?

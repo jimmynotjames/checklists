@@ -49,7 +49,7 @@ EXCLUDED_PREFIXES = ("fastlane/metadata/", "scripts/tests/")
 # Docs whose backticked symbols must exist in the code.
 SYMBOL_DOCS = ("AGENTS.md", "core-docs/")
 # Where a symbol may legitimately live.
-SYMBOL_CORPUS_SUFFIXES = {".swift", ".py", ".sh", ".rb", ".xcconfig", ".plist", ".pbxproj",
+SYMBOL_CORPUS_SUFFIXES = {".swift", ".py", ".sh", ".rb", ".xcconfig", ".plist", ".xcproj",
                           ".entitlements", ".xcprivacy", ".yml", ".template", ".xcscheme"}
 SYMBOL_CORPUS_NAMES = {"Makefile", "Fastfile", "Snapfile", "Appfile", ".swiftlint.yml",
                        ".swiftformat"}
