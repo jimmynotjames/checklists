@@ -161,7 +161,7 @@ See [§ Branding & trademarks](#branding--trademarks) and [TRADEMARK.md](TRADEMA
 - App display name (`CFBundleDisplayName = reChecklist` in `checklists/checklists/Info.plist`)
 - All `fastlane/metadata/*` storefront copy (name, subtitle, keywords, description, promotional text, release notes)
 - Screenshot seed content in `checklists/checklistsUITests/ScreenshotSeeds/` (if you generate store screenshots)
-- Bundle ID (`com.jimmyho.checklists`) and team ID (`EDMB3Z5KAY`) in `project.pbxproj`, `fastlane/Appfile`, and `fastlane/lib/release_build.rb`
+- Bundle ID (`com.jimmyho.checklists`) and team ID (`EDMB3Z5KAY`) in `project.xcproj`, `fastlane/Appfile`, and `fastlane/lib/release_build.rb`
 - CloudKit container (`iCloud.com.jimmyho.checklists` in `checklists/checklists/checklists.entitlements`)
 - Support and privacy URLs in `fastlane/metadata/*/support_url.txt` and `privacy_url.txt`
 - The feedback address in `checklists/checklists/App/FeedbackMail.swift`, and the privacy policy URL and App Store review link (`id1475724536`) in `checklists/checklists/Screens/SettingsView.swift`

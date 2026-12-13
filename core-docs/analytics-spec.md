@@ -8,7 +8,7 @@ Debug builds send to the Dev project. **No App Store build carries the SDK yet**
 
 ## Scope
 
-- Mixpanel (`mixpanel-swift`, SPM, `upToNextMajorVersion` from 7.1.0), Growth plan.
+- Mixpanel (`mixpanel-swift`, SPM, `up-to-next-major-version` 7.1.0), Growth plan.
 - Projects `reChecklist App - Prod` (4062256) and `reChecklist App - Dev` (4062257), picked by
   `#if DEBUG`.
 - Automatic events **off** (`trackAutomaticEvents: false`). No crash reporting (Xcode Organizer
@@ -358,7 +358,7 @@ config/Secrets.xcconfig                    committed; PLACEHOLDER_* sentinels; e
                                            #include? "Secrets.local.xcconfig"
 config/Secrets.local.xcconfig              GITIGNORED; the real tokens
 config/Secrets.local.xcconfig.template     committed; what to copy
-        ↓  baseConfigurationReference on the app target (Debug + Release)
+        ↓  specialized-configurations on the app target (Debug + Release)
 Info.plist   MixpanelDevToken / MixpanelProdToken = $(MIXPANEL_DEV_TOKEN) / $(MIXPANEL_PROD_TOKEN)
         ↓  Bundle.main.object(forInfoDictionaryKey:)
 AppConfig  →  MixpanelTokenSource.activeToken   (#if DEBUG picks dev vs prod)
@@ -375,9 +375,9 @@ AppConfig  →  MixpanelTokenSource.activeToken   (#if DEBUG picks dev vs prod)
 - **The ship guard**, `verify_release_secrets.sh`, refuses a Release archive with a placeholder
   prod token or no local file. It runs from `make verify-secrets`, the release-candidate lane in
   `fastlane/lib/release_build.rb`, and an archive-only Xcode phase
-  (`runOnlyForDeploymentPostprocessing`) that lists the three files as `inputPaths` for the script
+  (`"scope": "install"`) that lists the three files as `input-paths` for the script
   sandbox, via `$(SRCROOT)/../` (`SRCROOT` is `checklists/`). There it checks the resolved
-  `$MIXPANEL_PROD_TOKEN`, not the file, so a dropped `baseConfigurationReference` cannot pass. It
+  `$MIXPANEL_PROD_TOKEN`, not the file, so a dropped `specialized-configurations` entry cannot pass. It
   is not in `make gate` or lefthook: a fresh clone has no secrets file.
 - **Gitleaks**: `.gitleaks.toml` adds a Mixpanel-token rule with **no allowlist** — exempting
   `config/Secrets.xcconfig` would blind it where a paste is likeliest. The `.gitignore` entry is the

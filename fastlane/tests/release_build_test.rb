@@ -23,7 +23,7 @@ class ReleaseBuildTest < Minitest::Test
       when "status" then @dirty
       when "ls-files" then @untracked
       when "rev-parse" then "a" * 40
-      when "diff" then PBXPROJ
+      when "diff" then PROJECT_FILE
       when "commit"
         raise "Commit failed" if @fail_commit
         "committed"
@@ -38,8 +38,8 @@ class ReleaseBuildTest < Minitest::Test
     FileUtils.mkdir_p(File.join(ROOT, "tmp"))
     @root = Dir.mktmpdir("release-test-", File.join(ROOT, "tmp"))
     FileUtils.mkdir_p(File.join(@root, ReleaseBuild::PROJECT))
-    @path = File.join(@root, ReleaseBuild::PBXPROJ)
-    @original = File.read(File.join(ROOT, ReleaseBuild::PBXPROJ))
+    @path = File.join(@root, ReleaseBuild::PROJECT_FILE)
+    @original = File.read(File.join(ROOT, ReleaseBuild::PROJECT_FILE))
     File.write(@path, @original)
     @release = FakeRelease.new(@root)
     @events = []
@@ -63,22 +63,35 @@ class ReleaseBuildTest < Minitest::Test
 
   def test_success_only_changes_build_tokens_and_commits_after_upload
     run_beta
-    assert_equal @original.gsub(/CURRENT_PROJECT_VERSION = \d+;/, "CURRENT_PROJECT_VERSION = 41;"), File.read(@path)
+    assert_equal @original.sub(/"CURRENT_PROJECT_VERSION": "\d+",/, %("CURRENT_PROJECT_VERSION": "41",)), File.read(@path)
     assert_equal [:latest, :archive, :upload], @events.map(&:first)
     assert_equal @release.version, @events.first.last
     assert_equal "committed", record["status"]
     commit = @release.commands.find { |command| command.first == "commit" }
-    assert_equal ["--", ReleaseBuild::PBXPROJ], commit.last(2)
+    assert_equal ["--", ReleaseBuild::PROJECT_FILE], commit.last(2)
     assert_includes commit, "--only"
     message = File.read(commit[commit.index("-F") + 1])
     assert_includes message, "Source-commit: #{'a' * 40}"
     assert_operator message.lines.first.strip.length, :<=, 72
   end
 
+  def test_reads_the_app_marketing_version_from_the_project
+    assert_equal @original[/"MARKETING_VERSION": "([\d.]+)",/, 1], @release.version
+  end
+
+  def test_rejects_per_configuration_versions_and_a_missing_app_target
+    File.write(@path, @original.sub('"MARKETING_VERSION":', %("MARKETING_VERSION[config=Release]": "9.9",\n        "MARKETING_VERSION":)))
+    assert_raises(RuntimeError) { @release.version }
+    File.write(@path, @original.sub('"CURRENT_PROJECT_VERSION":', %("CURRENT_PROJECT_VERSION[config=Release]": "9",\n        "CURRENT_PROJECT_VERSION":)))
+    assert_raises(RuntimeError) { @release.set_build_number(41) }
+    File.write(@path, @original.gsub(%("#{ReleaseBuild::IDENTIFIER}",), '"com.example.other",'))
+    assert_raises(RuntimeError) { @release.version }
+  end
+
   def test_upload_failure_preserves_bump_and_uncertain_record_without_commit
     assert_raises(RuntimeError) { run_beta(upload: ->(_) { raise "Transport failed" }) }
     assert_equal "upload_started", record["status"]
-    assert_includes File.read(@path), "CURRENT_PROJECT_VERSION = 41;"
+    assert_includes File.read(@path), %("CURRENT_PROJECT_VERSION": "41",)
     refute @release.commands.any? { |args| args.first == "commit" }
   end
 
@@ -124,16 +137,16 @@ class ReleaseBuildTest < Minitest::Test
     release.git("config", "user.email", "release-test@example.invalid")
     release.git("config", "commit.gpgsign", "false")
     File.write(File.join(@root, ".gitignore"), "tmp/\n")
-    release.git("add", ".gitignore", ReleaseBuild::PBXPROJ)
+    release.git("add", ".gitignore", ReleaseBuild::PROJECT_FILE)
     message = File.join(@root, "tmp", "initial-message.txt")
     FileUtils.mkdir_p(File.dirname(message))
     File.write(message, "Prepared test fixture.\n")
     release.git("commit", "-F", message)
     original_sha = release.git("rev-parse", "HEAD")
-    current = @original[/CURRENT_PROJECT_VERSION = (\d+);/, 1].to_i
+    current = @original[/"CURRENT_PROJECT_VERSION": "(\d+)",/, 1].to_i
     path = release.beta(latest: ->(_) { current - 1 }, archive: ->(_) { "artifact.ipa" }, upload: ->(_) {})
     refute_equal original_sha, release.git("rev-parse", "HEAD")
-    assert_equal "", release.git("diff", "HEAD^", "HEAD", "--", ReleaseBuild::PBXPROJ)
+    assert_equal "", release.git("diff", "HEAD^", "HEAD", "--", ReleaseBuild::PROJECT_FILE)
     assert_includes release.git("log", "-1", "--format=%B"), "Source-commit: #{original_sha}"
     assert_equal "committed", JSON.parse(File.read(path))["status"]
   end
