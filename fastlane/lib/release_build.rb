@@ -76,7 +76,8 @@ class ReleaseBuild
   PLIST
 
   # Plain xcodebuild instead of fastlane's build_app: gym opens the project with the xcodeproj
-  # gem, which can't read the Xcode 27.2 project.xcproj format (#418).
+  # gem, which can't read the Xcode 27.2 project.xcproj format. This is the permanent approach:
+  # the release lanes don't depend on that gem, even once it can read the format.
   def archive_and_export(output)
     archive_path = File.join(output, "checklists.xcarchive")
     logs = File.join(output, "logs")
